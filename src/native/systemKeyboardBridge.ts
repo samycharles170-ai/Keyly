@@ -1,3 +1,4 @@
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { KeyboardStyleConfig } from '../types/keyboard';
 import type { FlexSymbolId } from '../components/FlexSolidIcons';
 import type { KeyboardLayoutId } from '../components/KeyboardSheets';
@@ -44,7 +45,10 @@ interface KeylyPluginInterface {
   openInputMethodSettings?: () => Promise<{ opened?: boolean }> | boolean;
   showInputMethodPicker?: () => Promise<{ opened?: boolean }> | boolean;
   saveConfig?: (payload: { configJson: string } | string) => Promise<void> | void;
+  openExternalUrl?: (payload: { url: string }) => Promise<{ opened?: boolean }>;
 }
+
+const KeylyKeyboardPlugin = registerPlugin<KeylyPluginInterface>('KeylyKeyboard');
 
 declare global {
   interface Window {
@@ -91,15 +95,18 @@ export function detectNativeHost(): {
     };
   }
 
-  const capacitorPlugin = window.Capacitor?.Plugins?.KeylyKeyboard ?? null;
+  const isCapNative = Capacitor.isNativePlatform();
+  const capPlatform = Capacitor.getPlatform();
+  const capacitorPlugin = isCapNative
+    ? KeylyKeyboardPlugin
+    : window.Capacitor?.Plugins?.KeylyKeyboard ?? null;
   const androidBridge = window.KeylyNative ?? null;
   const iosHandler = window.webkit?.messageHandlers?.keylyKeyboard ?? null;
 
-  const capPlatform = window.Capacitor?.getPlatform?.();
   if (capPlatform === 'android' || androidBridge) {
     return {
       platform: 'android',
-      isNativeHost: Boolean(capacitorPlugin || androidBridge),
+      isNativeHost: Boolean(isCapNative || capacitorPlugin || androidBridge),
       capacitorPlugin,
       androidBridge,
       iosHandler: null,
@@ -109,7 +116,7 @@ export function detectNativeHost(): {
   if (capPlatform === 'ios' || iosHandler) {
     return {
       platform: 'ios',
-      isNativeHost: Boolean(capacitorPlugin || iosHandler),
+      isNativeHost: Boolean(isCapNative || capacitorPlugin || iosHandler),
       capacitorPlugin,
       androidBridge: null,
       iosHandler,

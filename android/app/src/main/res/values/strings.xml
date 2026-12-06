@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Keyly</string>
+    <string name="title_activity_main">Keyly</string>
+    <string name="package_name">com.keyly.keyboard</string>
+    <string name="custom_url_scheme">com.keyly.keyboard</string>
+</resources>

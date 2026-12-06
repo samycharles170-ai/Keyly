@@ -26,13 +26,15 @@ export interface TranslateResult {
   detectedSourceLanguage?: string;
 }
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
+
 export async function translateText(params: {
   text: string;
   sourceLang: string;
   targetLang: string;
   signal?: AbortSignal;
 }): Promise<TranslateResult> {
-  const response = await fetch('/api/translate', {
+  const response = await fetch(`${API_BASE}/api/translate`, {
     method: 'POST',
     cache: 'no-store',
     headers: { 'Content-Type': 'application/json' },
@@ -54,7 +56,7 @@ export async function translateText(params: {
     if (response.status === 404) {
       throw new Error(
         data.error ||
-          'Service de traduction introuvable (404). Actualisez la page.'
+          'Service de traduction introuvable (404). Vérifiez la connexion au serveur.'
       );
     }
     throw new Error(

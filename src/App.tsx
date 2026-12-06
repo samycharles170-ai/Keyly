@@ -9,6 +9,10 @@ import {
 import { KeyboardWorkspace } from './components/KeyboardWorkspace';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import {
+  initCapacitorAndroid,
+  registerAndroidAppListeners,
+} from './native/capacitorAndroid';
+import {
   detectNativeHost,
   getSystemKeyboardStatus,
   loadSavedKeyboardConfig,
@@ -54,6 +58,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const cleanupAndroid = initCapacitorAndroid();
     refreshSystemStatus();
     const handleResume = () => {
       refreshSystemStatus();
@@ -61,10 +66,25 @@ export default function App() {
     window.addEventListener('focus', handleResume);
     document.addEventListener('visibilitychange', handleResume);
     return () => {
+      cleanupAndroid();
       window.removeEventListener('focus', handleResume);
       document.removeEventListener('visibilitychange', handleResume);
     };
   }, [refreshSystemStatus]);
+
+  useEffect(() => {
+    if (enteredWorkspace) return;
+    return registerAndroidAppListeners({
+      onResume: refreshSystemStatus,
+      onBackButton: () => {
+        if (activeSheet !== null) {
+          setActiveSheet(null);
+          return true;
+        }
+        return false;
+      },
+    });
+  }, [activeSheet, enteredWorkspace, refreshSystemStatus]);
 
   const handleRequestPermissions = useCallback(async () => {
     const res = await requestSystemPermissions();
@@ -111,7 +131,7 @@ export default function App() {
     systemStatus.isNativeHost && systemStatus.isSelectedAsDefault;
 
   return (
-    <main className="min-h-[100dvh] w-full bg-white text-[#111111] flex flex-col justify-between px-6 pt-8 pb-8 sm:pt-12 sm:pb-12">
+    <main className="min-h-[100dvh] w-full bg-white text-[#111111] flex flex-col justify-between px-6 pt-[calc(2rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] sm:pt-12 sm:pb-12">
       {/* Top bar with centered wordmark and discreet PWA install trigger */}
       <header className="w-full max-w-md mx-auto flex items-center justify-between shrink-0">
         <span className="w-20" aria-hidden="true" />

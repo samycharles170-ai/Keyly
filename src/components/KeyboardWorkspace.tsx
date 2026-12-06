@@ -19,6 +19,7 @@ import {
   DEFAULT_KEYBOARD_STYLE,
   type KeyboardStyleConfig,
 } from '../types/keyboard';
+import { registerAndroidAppListeners } from '../native/capacitorAndroid';
 import {
   loadSavedKeyboardConfig,
   syncNativeKeyboardConfig,
@@ -1613,10 +1614,27 @@ export const KeyboardWorkspace: React.FC<KeyboardWorkspaceProps> = ({
     });
   };
 
+  useEffect(() => {
+    return registerAndroidAppListeners({
+      onBackButton: () => {
+        if (activeTab === 'configure') {
+          setActiveTab('theme');
+          return true;
+        }
+        if (isKeyboardOpen) {
+          setIsKeyboardOpen(false);
+          return true;
+        }
+        onBackToSetup();
+        return true;
+      },
+    });
+  }, [activeTab, isKeyboardOpen, onBackToSetup]);
+
   return (
     <div className="min-h-[100dvh] w-full bg-white text-[#111111] flex flex-col">
       {/* Clean Apple-style Top Bar */}
-      <header className="w-full max-w-4xl mx-auto px-5 sm:px-8 pt-4 pb-2 flex items-center justify-between gap-4 shrink-0">
+      <header className="w-full max-w-4xl mx-auto px-5 sm:px-8 pt-[calc(1rem+env(safe-area-inset-top))] pb-2 flex items-center justify-between gap-4 shrink-0">
         <button
           type="button"
           onClick={onBackToSetup}
@@ -1973,7 +1991,7 @@ export const KeyboardWorkspace: React.FC<KeyboardWorkspaceProps> = ({
       {/* Bottom Tab Bar: Thème & Configurer */}
       <nav
         aria-label="Navigation principale"
-        className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5E5EA] px-6 py-2.5"
+        className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5E5EA] px-6 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))]"
       >
         <div className="max-w-md mx-auto grid grid-cols-2 gap-3">
           <button
